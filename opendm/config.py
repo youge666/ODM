@@ -16,6 +16,7 @@ processopts = ['dataset', 'split', 'merge', 'opensfm', 'openmvs', 'odm_filterpoi
 
 rerun_stages = {
     '3d_tiles': 'odm_postprocess',
+    '3d_tiles_max_texture_size': 'odm_postprocess',
     'align': 'odm_georeferencing',
     'auto_boundary': 'odm_filterpoints',
     'auto_boundary_distance': 'odm_filterpoints',
@@ -766,6 +767,13 @@ def config(argv=None, parser=None):
                         nargs=0,
                         default=False,
                         help='Generate OGC 3D Tiles outputs. Default: %(default)s')
+
+    parser.add_argument('--3d-tiles-max-texture-size',
+                        action=StoreValue,
+                        type=int,
+                        default=2048,
+                        metavar='<pixels>',
+                        help='Maximum 3D Tiles texture atlas size per side in pixels. Set to 0 to disable the cap. Default: %(default)s')
 
     parser.add_argument('--rolling-shutter',
                     action=StoreTrue,

@@ -60,11 +60,17 @@ def build_textured_model(input_obj, output_path, reference_lla = None, model_bou
             'input': input_obj,
             'output': output_path,
             'divisions': divisions,
+            'max_texture_size': getattr(args, '3d_tiles_max_texture_size', 2048),
             'lat': lat,
             'lon': lon,
             'alt': alt,
         }
-        system.run('Obj2Tiles "{input}" "{output}" --divisions {divisions} --lat {lat} --lon {lon} --alt {alt} '.format(**kwargs))
+        command = (
+            'Obj2Tiles "{input}" "{output}" --preset legacy --lod-texture-scale 0.5 '
+            '--max-texture-size {max_texture_size} --b3dm --no-root-content --error 100 '
+            '--divisions {divisions} --lat {lat} --lon {lon} --alt {alt}'
+        ).format(**kwargs)
+        system.run(command)
 
     except Exception as e:
         log.ODM_WARNING("Cannot build 3D tiles textured model: %s" % str(e))
