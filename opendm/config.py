@@ -85,8 +85,10 @@ rerun_stages = {
     'rerun_from': None,
     'rolling_shutter': 'opensfm',
     'rolling_shutter_readout': 'opensfm',
+    'sfm_backend': 'opensfm',
     'sfm_algorithm': 'opensfm',
     'sfm_no_partial': 'opensfm',
+    'colmap_path': 'opensfm',
     'skip_3dmodel': 'odm_meshing',
     'skip_band_alignment': 'opensfm',
     'skip_orthophoto': 'odm_orthophoto',
@@ -337,6 +339,20 @@ def config(argv=None, parser=None):
                     help=('Choose the structure from motion algorithm. For aerial datasets, if camera GPS positions and angles are available, triangulation can generate better results. For planar scenes captured at fixed altitude with nadir-only images, planar can be much faster. '
                         'Can be one of: %(choices)s. Default: '
                         '%(default)s'))
+
+    parser.add_argument('--sfm-backend',
+                    metavar='<string>',
+                    action=StoreValue,
+                    default='opensfm',
+                    choices=['opensfm', 'colmap'],
+                    help=('Choose the sparse reconstruction backend. The experimental COLMAP backend uses GLOMAP and requires an external COLMAP installation. '
+                        'Can be one of: %(choices)s. Default: %(default)s'))
+
+    parser.add_argument('--colmap-path',
+                    metavar='<path>',
+                    action=StoreValue,
+                    default='colmap',
+                    help='Path to the COLMAP executable when --sfm-backend colmap is selected. Default: %(default)s')
 
     parser.add_argument('--sfm-no-partial',
                 action=StoreTrue,

@@ -24,6 +24,8 @@ project_path: '/' # Example: '/home/user/ODMProjects'
 #matcher_ratio: 0.6
 #matcher_neighbors: 8
 #matcher_distance: 0
+#sfm_backend: 'opensfm' # Options are 'opensfm' and experimental 'colmap'
+#colmap_path: 'colmap' # External COLMAP executable, used only with sfm_backend: 'colmap'
 #use_pmvs: False # The cmvs/pmvs settings only matter if 'Enabled' is set to True
 #cmvs_maximages: 500
 #pmvs_level: 1

@@ -15,6 +15,7 @@ from opendm.osfm import OSFMContext
 from opendm import multispectral
 from opendm import thermal
 from opendm import nvm
+from opendm import colmap
 from opendm.photo import find_largest_photo
 
 from opensfm.undistort import add_image_format_extension
@@ -32,10 +33,16 @@ class ODMOpenSfMStage(types.ODM_Stage):
         octx.setup(args, tree.dataset_raw, reconstruction=reconstruction, rerun=self.rerun())
         octx.photos_to_metadata(photos, args.rolling_shutter, args.rolling_shutter_readout, args.gps_accuracy, self.rerun())
         self.update_progress(20)
-        octx.feature_matching(self.rerun())
-        self.update_progress(30)
-        octx.create_tracks(self.rerun())
-        octx.reconstruct(args.sfm_algorithm, args.rolling_shutter, reconstruction.is_georeferenced() and (not args.sfm_no_partial), self.rerun())
+        if args.sfm_backend == "colmap":
+            if not octx.reconstructed() or self.rerun():
+                colmap.reconstruct(args, tree, reconstruction)
+            else:
+                log.ODM_WARNING("Found an existing reconstruction; use --rerun-from opensfm to switch SfM backends.")
+        else:
+            octx.feature_matching(self.rerun())
+            self.update_progress(30)
+            octx.create_tracks(self.rerun())
+            octx.reconstruct(args.sfm_algorithm, args.rolling_shutter, reconstruction.is_georeferenced() and (not args.sfm_no_partial), self.rerun())
         octx.extract_cameras(tree.path("cameras.json"), self.rerun())
         self.update_progress(70)
 

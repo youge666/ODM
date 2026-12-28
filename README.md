@@ -174,6 +174,31 @@ pixi run odm -- --project-path ~/datasets mydataset
 
 GPU builds use the `gpu` environment: `pixi install -e gpu && pixi run -e gpu build`.
 
+### Experimental COLMAP / GLOMAP backend
+
+ODM can use an externally installed COLMAP executable for sparse reconstruction
+while keeping the existing OpenMVS and ODM output stages:
+
+```bash
+./run.py --project-path ~/datasets mydataset --sfm-backend colmap
+```
+
+COLMAP is not bundled with ODM. Install a COLMAP build that includes
+`global_mapper` and `view_graph_calibrator`, or pass its executable path with
+`--colmap-path`. The experimental backend currently supports single-camera
+perspective/fisheye datasets without GCPs, image masks, camera overrides,
+rolling-shutter correction, or split/merge. It always uses GLOMAP, regardless
+of `--sfm-algorithm`.
+For georeferenced inputs it uses image GPS positions to align the sparse model.
+Without GPS it uses exhaustive matching up to 200 images and sequential matching
+for larger datasets; sequential matching assumes the image order follows the
+capture sequence.
+
+The default remains OpenSfM. When changing the backend for an existing project,
+rerun from the reconstruction stage with `--rerun-from opensfm`. This backend is
+experimental; compare completeness and georeferencing against OpenSfM before
+using its outputs for measurement or survey work.
+
 ## Advanced
 
 ### Build Docker images from source
